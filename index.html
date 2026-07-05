@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>분수와 소수 메모리 게임</title>
   <style>
     :root {
@@ -19,21 +19,33 @@
       --danger: #f46b6b;
       --shadow: 0 14px 34px rgba(30, 75, 58, 0.16);
       --radius: 22px;
+      --screen-pad: clamp(6px, 1.4dvh, 14px);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
+      min-height: 100dvh;
       font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--ink);
       background:
         radial-gradient(circle at top left, rgba(19, 168, 91, 0.16), transparent 32rem),
         radial-gradient(circle at bottom right, rgba(63, 116, 217, 0.13), transparent 30rem),
         var(--bg);
+      overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     button {
@@ -42,8 +54,12 @@
 
     .screen {
       display: none;
-      min-height: 100vh;
-      padding: 28px;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      padding: var(--screen-pad);
+      overflow: hidden;
     }
 
     .screen.active {
@@ -53,6 +69,7 @@
 
     .wrap {
       width: min(1120px, 100%);
+      max-height: 100%;
     }
 
     .intro-box,
@@ -66,7 +83,8 @@
 
     .intro-box {
       width: min(760px, 100%);
-      padding: clamp(38px, 8vw, 82px) clamp(24px, 6vw, 58px);
+      max-height: calc(100dvh - var(--screen-pad) - var(--screen-pad));
+      padding: clamp(24px, 6dvh, 66px) clamp(18px, 5vw, 58px);
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -99,8 +117,8 @@
     .school-name {
       position: relative;
       z-index: 1;
-      margin: 0 0 20px;
-      font-size: clamp(42px, 8vw, 76px);
+      margin: 0 0 clamp(10px, 2dvh, 20px);
+      font-size: clamp(34px, 7.5vmin, 76px);
       font-weight: 900;
       letter-spacing: -0.05em;
       color: var(--green-dark);
@@ -110,10 +128,19 @@
     .game-title {
       position: relative;
       z-index: 1;
-      margin: 0 0 34px;
-      font-size: clamp(24px, 4vw, 36px);
+      margin: 0 0 clamp(18px, 4dvh, 34px);
+      font-size: clamp(22px, 3.8vmin, 36px);
       font-weight: 850;
       letter-spacing: -0.04em;
+    }
+
+    .intro-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .big-btn,
@@ -124,12 +151,13 @@
       cursor: pointer;
       font-weight: 850;
       transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
     }
 
     .big-btn,
     .start-btn {
-      padding: 17px 34px;
-      font-size: 22px;
+      padding: clamp(12px, 2dvh, 17px) clamp(24px, 3vw, 34px);
+      font-size: clamp(18px, 2.8vmin, 22px);
       color: white;
       background: linear-gradient(135deg, var(--green), var(--blue));
       box-shadow: 0 12px 24px rgba(19, 168, 91, 0.22);
@@ -152,51 +180,55 @@
     }
 
     .setup-box {
-      padding: clamp(22px, 4vw, 42px);
+      max-height: calc(100dvh - var(--screen-pad) - var(--screen-pad));
+      padding: clamp(14px, 3dvh, 34px);
+      overflow: hidden;
     }
 
     .setup-head {
       display: flex;
       align-items: center;
-      gap: 14px;
-      margin-bottom: 28px;
+      gap: 12px;
+      margin-bottom: clamp(12px, 2dvh, 24px);
     }
 
     .badge-icon {
       display: grid;
       place-items: center;
-      width: 54px;
-      height: 54px;
+      width: clamp(42px, 7vmin, 54px);
+      height: clamp(42px, 7vmin, 54px);
+      flex: 0 0 auto;
       border-radius: 18px;
       color: white;
       background: var(--green);
-      font-size: 30px;
+      font-size: clamp(24px, 4vmin, 30px);
       font-weight: 900;
       transform: rotate(-5deg);
     }
 
     .setup-title {
       margin: 0;
-      font-size: clamp(28px, 5vw, 46px);
+      font-size: clamp(26px, 5vmin, 46px);
       font-weight: 950;
       letter-spacing: -0.05em;
     }
 
     .setup-grid {
       display: grid;
-      gap: 24px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 24px);
     }
 
     .option-card {
-      padding: 22px;
+      padding: clamp(12px, 2dvh, 20px);
       border: 2px solid var(--line);
       border-radius: 20px;
       background: #fbfffd;
     }
 
     .option-title {
-      margin: 0 0 14px;
-      font-size: 22px;
+      margin: 0 0 clamp(8px, 1.4dvh, 14px);
+      font-size: clamp(18px, 3vmin, 22px);
       font-weight: 900;
       color: var(--green-dark);
       letter-spacing: -0.03em;
@@ -205,18 +237,18 @@
     .choice-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      gap: clamp(8px, 1.2vw, 12px);
     }
 
     .choice-btn {
-      min-height: 72px;
-      padding: 12px;
+      min-height: clamp(54px, 10dvh, 72px);
+      padding: clamp(8px, 1.5dvh, 12px);
       border: 3px solid transparent;
       border-radius: 18px;
       background: #eef7f2;
       color: var(--ink);
       cursor: pointer;
-      font-size: 20px;
+      font-size: clamp(16px, 2.8vmin, 20px);
       font-weight: 850;
       box-shadow: inset 0 0 0 1px rgba(13, 124, 67, 0.08);
       transition: transform 0.16s ease, border 0.16s ease, background 0.16s ease;
@@ -236,8 +268,8 @@
 
     .choice-sub {
       display: block;
-      margin-top: 5px;
-      font-size: 15px;
+      margin-top: 4px;
+      font-size: clamp(12px, 2vmin, 15px);
       font-weight: 800;
       opacity: 0.8;
     }
@@ -245,63 +277,72 @@
     .setup-actions {
       display: flex;
       justify-content: center;
-      margin-top: 26px;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: clamp(14px, 2.4dvh, 26px);
     }
 
     #game.screen.active {
-      place-items: start center;
-      padding: 18px;
+      place-items: stretch center;
     }
 
     .game-shell {
-      width: min(1180px, 100%);
-      padding: clamp(14px, 3vw, 24px);
+      width: min(1280px, 100%);
+      height: calc(100dvh - var(--screen-pad) - var(--screen-pad));
+      max-height: 100%;
+      padding: clamp(7px, 1.5dvh, 14px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 1dvh, 10px);
+      overflow: hidden;
     }
 
     .game-top {
       display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 14px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: clamp(6px, 1vw, 12px);
       align-items: center;
-      margin-bottom: 14px;
+      flex: 0 0 auto;
+      margin: 0;
     }
 
     .turn-box {
-      min-height: 78px;
-      padding: 14px 18px;
-      border-radius: 19px;
+      min-height: 0;
+      padding: clamp(8px, 1.4dvh, 12px) clamp(12px, 1.8vw, 18px);
+      border-radius: 17px;
       color: white;
       background: linear-gradient(135deg, var(--green), var(--blue));
       box-shadow: 0 10px 20px rgba(63, 116, 217, 0.14);
     }
 
     .turn-label {
-      margin: 0 0 4px;
-      font-size: 15px;
+      margin: 0 0 2px;
+      font-size: clamp(11px, 1.8vmin, 14px);
       font-weight: 850;
       opacity: 0.9;
     }
 
     .turn-name {
       margin: 0;
-      font-size: clamp(24px, 4vw, 34px);
+      font-size: clamp(20px, 4vmin, 32px);
       font-weight: 950;
       letter-spacing: -0.04em;
+      line-height: 1.05;
     }
 
     .top-buttons {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
     .small-btn {
-      padding: 12px 16px;
+      padding: clamp(8px, 1.4dvh, 11px) clamp(11px, 1.6vw, 15px);
       color: var(--green-dark);
       background: #eaf7f0;
       border: 1px solid #cde8da;
-      font-size: 15px;
+      font-size: clamp(13px, 2vmin, 15px);
     }
 
     .small-btn.primary {
@@ -312,15 +353,16 @@
 
     .score-board {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: clamp(5px, 1vw, 9px);
+      flex: 0 0 auto;
+      margin: 0;
     }
 
     .player-score {
-      padding: 12px 14px;
+      min-width: 0;
+      padding: clamp(6px, 1.1dvh, 10px) clamp(8px, 1.2vw, 12px);
       border: 2px solid var(--line);
-      border-radius: 16px;
+      border-radius: 15px;
       background: white;
       font-weight: 900;
     }
@@ -337,54 +379,72 @@
       justify-content: space-between;
       gap: 8px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: clamp(11px, 1.8vmin, 14px);
+      line-height: 1.1;
     }
 
     .player-points {
       display: block;
-      margin-top: 4px;
-      font-size: 26px;
+      margin-top: 2px;
+      font-size: clamp(18px, 3vmin, 24px);
       color: var(--ink);
       letter-spacing: -0.04em;
+      line-height: 1;
     }
 
     .message {
       display: grid;
       place-items: center;
-      min-height: 42px;
-      margin-bottom: 14px;
-      padding: 8px 14px;
+      min-height: clamp(28px, 5dvh, 38px);
+      flex: 0 0 auto;
+      margin: 0;
+      padding: 5px 12px;
       border-radius: 15px;
       background: #eef7f2;
       color: var(--green-dark);
-      font-size: 19px;
+      font-size: clamp(14px, 2.5vmin, 18px);
       font-weight: 850;
+      line-height: 1.2;
       text-align: center;
     }
 
     .board {
       display: grid;
-      gap: 10px;
+      gap: clamp(4px, 0.9dvh, 8px);
       align-items: stretch;
-      padding: 12px;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: clamp(5px, 1dvh, 10px);
       border: 2px solid #d6dfef;
-      border-radius: 20px;
+      border-radius: 18px;
       background: #eff3ff;
+      overflow: hidden;
     }
 
-    .board.cards-18,
-    .board.cards-24,
+    .board.cards-18 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    .board.cards-24 {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
     .board.cards-30 {
-      grid-template-columns: repeat(6, minmax(78px, 1fr));
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
     }
 
     .card {
       position: relative;
-      min-height: 92px;
-      aspect-ratio: 4 / 5;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
       border: 0;
       padding: 0;
-      border-radius: 16px;
+      border-radius: clamp(10px, 1.7vmin, 16px);
       background: transparent;
       cursor: pointer;
       perspective: 900px;
@@ -398,7 +458,7 @@
     .card-inner {
       position: absolute;
       inset: 0;
-      border-radius: 16px;
+      border-radius: inherit;
       transform-style: preserve-3d;
       transition: transform 0.32s ease;
     }
@@ -413,37 +473,37 @@
       inset: 0;
       display: grid;
       place-items: center;
-      border-radius: 16px;
+      border-radius: inherit;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
     }
 
     .card-back {
-      border: 3px solid #d4c7ff;
+      border: clamp(2px, 0.5vmin, 3px) solid #d4c7ff;
       background:
         linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.16)),
         repeating-linear-gradient(45deg, #b5a4ed 0, #b5a4ed 8px, #c7b9f5 8px, #c7b9f5 16px);
       color: white;
-      font-size: 36px;
+      font-size: clamp(22px, 4vmin, 36px);
       font-weight: 950;
       text-shadow: 0 2px 0 rgba(64, 48, 128, 0.18);
     }
 
     .card-front {
       transform: rotateY(180deg);
-      border: 3px solid #e5e9f4;
+      border: clamp(2px, 0.5vmin, 3px) solid #e5e9f4;
       background: white;
       color: #25313d;
-      font-size: clamp(22px, 4vw, 38px);
+      font-size: clamp(18px, 4.2vmin, 34px);
       font-weight: 950;
-      box-shadow: inset 0 0 0 7px #f3f6ff;
+      box-shadow: inset 0 0 0 clamp(4px, 1vmin, 7px) #f3f6ff;
     }
 
     .card.matched .card-front {
       border-color: #99dfbc;
       background: #f0fff7;
-      box-shadow: inset 0 0 0 7px #dff9eb;
+      box-shadow: inset 0 0 0 clamp(4px, 1vmin, 7px) #dff9eb;
     }
 
     .decimal {
@@ -452,20 +512,20 @@
 
     .fraction {
       display: inline-grid;
-      min-width: 50px;
+      min-width: clamp(34px, 5.6vmin, 50px);
       text-align: center;
       line-height: 1;
     }
 
     .fraction .top {
       display: block;
-      padding: 0 8px 7px;
-      border-bottom: 4px solid currentColor;
+      padding: 0 clamp(4px, 0.8vmin, 8px) clamp(4px, 0.8vmin, 7px);
+      border-bottom: clamp(2px, 0.55vmin, 4px) solid currentColor;
     }
 
     .fraction .bottom {
       display: block;
-      padding-top: 7px;
+      padding-top: clamp(4px, 0.8vmin, 7px);
     }
 
     .modal {
@@ -473,7 +533,7 @@
       inset: 0;
       display: none;
       place-items: center;
-      padding: 20px;
+      padding: 16px;
       background: rgba(20, 38, 31, 0.42);
       z-index: 10;
     }
@@ -484,7 +544,9 @@
 
     .modal-card {
       width: min(560px, 100%);
-      padding: 28px;
+      max-height: calc(100dvh - 32px);
+      overflow: hidden;
+      padding: clamp(18px, 4dvh, 28px);
       border-radius: 24px;
       background: white;
       box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
@@ -492,16 +554,16 @@
     }
 
     .modal-title {
-      margin: 0 0 12px;
-      font-size: 38px;
+      margin: 0 0 10px;
+      font-size: clamp(30px, 6vmin, 38px);
       font-weight: 950;
       letter-spacing: -0.05em;
       color: var(--green-dark);
     }
 
     .modal-detail {
-      margin: 0 0 20px;
-      font-size: 21px;
+      margin: 0 0 18px;
+      font-size: clamp(18px, 3.2vmin, 21px);
       font-weight: 850;
       line-height: 1.5;
     }
@@ -514,68 +576,87 @@
     }
 
     @media (max-width: 900px) {
-      .screen {
-        padding: 16px;
+      :root {
+        --screen-pad: clamp(5px, 1.2dvh, 10px);
       }
 
       .game-top {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr) auto;
       }
 
       .top-buttons {
-        justify-content: stretch;
-      }
-
-      .top-buttons .small-btn {
-        flex: 1;
-      }
-
-      .score-board {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .board.cards-18 {
-        grid-template-columns: repeat(3, minmax(72px, 1fr));
-      }
-
-      .board.cards-24 {
-        grid-template-columns: repeat(4, minmax(68px, 1fr));
-      }
-
-      .board.cards-30 {
-        grid-template-columns: repeat(5, minmax(58px, 1fr));
-      }
-
-      .card {
-        min-height: 76px;
+        flex-wrap: nowrap;
       }
     }
 
-    @media (max-width: 560px) {
-      .choice-row {
+    @media (orientation: portrait) {
+      .setup-grid {
         grid-template-columns: 1fr;
+      }
+
+      .board.cards-18 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+      }
+
+      .board.cards-24 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+      }
+
+      .board.cards-30 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      .intro-box {
+        padding-block: 20px;
       }
 
       .setup-head {
-        align-items: flex-start;
+        margin-bottom: 10px;
       }
 
-      .board.cards-18,
-      .board.cards-24,
-      .board.cards-30 {
-        grid-template-columns: repeat(3, minmax(70px, 1fr));
+      .choice-btn {
+        min-height: 48px;
       }
 
-      .card {
-        min-height: 82px;
+      .game-shell {
+        gap: 4px;
+        padding: 6px;
       }
 
-      .score-board {
-        grid-template-columns: 1fr;
+      .turn-box {
+        padding-block: 6px;
+      }
+
+      .player-score {
+        padding-block: 5px;
       }
 
       .message {
-        font-size: 16px;
+        min-height: 26px;
+      }
+
+      .board {
+        gap: 3px;
+        padding: 4px;
+      }
+    }
+
+    @media (max-width: 720px) and (orientation: landscape) {
+      .top-buttons .small-btn {
+        padding-inline: 9px;
+      }
+
+      .small-btn {
+        font-size: 12px;
+      }
+
+      .turn-name {
+        font-size: 18px;
       }
     }
   </style>
@@ -583,15 +664,18 @@
 <body>
   <main id="app">
     <section id="intro" class="screen active">
-      <div class="intro-box">
+      <div class="intro-box" data-fit>
         <h1 class="school-name">부산교대부설초</h1>
         <p class="game-title">분수와 소수 메모리 게임</p>
-        <button class="big-btn" id="introStart" type="button">시작하기</button>
+        <div class="intro-actions">
+          <button class="big-btn" id="introStart" type="button">시작하기</button>
+          <button class="small-btn fullscreen-toggle" type="button">전체화면</button>
+        </div>
       </div>
     </section>
 
     <section id="setup" class="screen">
-      <div class="wrap">
+      <div class="wrap" data-fit>
         <div class="setup-box">
           <div class="setup-head">
             <div class="badge-icon">✓</div>
@@ -629,19 +713,21 @@
 
           <div class="setup-actions">
             <button class="start-btn" id="startGame" type="button">게임 시작</button>
+            <button class="small-btn fullscreen-toggle" type="button">전체화면</button>
           </div>
         </div>
       </div>
     </section>
 
     <section id="game" class="screen">
-      <div class="game-shell">
+      <div class="game-shell" data-fit>
         <div class="game-top">
           <div class="turn-box">
             <p class="turn-label">현재 차례</p>
             <p class="turn-name" id="turnName">1번 친구</p>
           </div>
           <div class="top-buttons">
+            <button class="small-btn fullscreen-toggle" type="button">전체화면</button>
             <button class="small-btn primary" id="restartSame" type="button">다시 섞기</button>
             <button class="small-btn" id="backSetup" type="button">처음으로</button>
           </div>
@@ -694,9 +780,29 @@
         turnCount: 1
       };
 
+      function fitActiveScreen() {
+        const active = document.querySelector('.screen.active');
+        if (!active) return;
+
+        const target = active.querySelector('[data-fit]');
+        if (!target) return;
+
+        target.style.transform = '';
+        target.style.transformOrigin = 'center center';
+
+        window.requestAnimationFrame(() => {
+          const availableWidth = active.clientWidth;
+          const availableHeight = active.clientHeight;
+          const rect = target.getBoundingClientRect();
+          const scale = Math.min(1, availableWidth / rect.width, availableHeight / rect.height);
+          target.style.transform = `scale(${Math.max(0.55, scale)})`;
+        });
+      }
+
       function showScreen(name) {
         Object.values(screens).forEach(screen => screen.classList.remove('active'));
         screens[name].classList.add('active');
+        fitActiveScreen();
       }
 
       function shuffle(items) {
@@ -778,6 +884,7 @@
       }
 
       function renderScores() {
+        scoreBoard.style.gridTemplateColumns = `repeat(${state.playerCount}, minmax(0, 1fr))`;
         scoreBoard.innerHTML = state.players.map((player, index) => `
           <div class="player-score ${index === state.currentPlayer && !state.finished ? 'active' : ''}">
             <span class="player-name">
@@ -792,6 +899,7 @@
       function updateTurnView() {
         turnName.textContent = `${state.players[state.currentPlayer].name}`;
         renderScores();
+        fitActiveScreen();
       }
 
       function setMessage(text) {
@@ -898,6 +1006,42 @@
         document.querySelectorAll(selector).forEach(item => item.classList.remove('active'));
         button.classList.add('active');
         valueSetter();
+        fitActiveScreen();
+      }
+
+      function fullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+      }
+
+      function updateFullscreenButtons() {
+        const text = fullscreenElement() ? '전체화면 끄기' : '전체화면';
+        document.querySelectorAll('.fullscreen-toggle').forEach(button => {
+          button.textContent = text;
+        });
+        fitActiveScreen();
+      }
+
+      async function toggleFullscreen() {
+        const root = document.documentElement;
+        const current = fullscreenElement();
+
+        try {
+          if (current) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+            if (exit) await exit.call(document);
+          } else {
+            const request = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
+            if (request) {
+              await request.call(root);
+            } else {
+              alert('이 브라우저에서는 전체화면을 직접 켜야 할 수 있어요.');
+            }
+          }
+        } catch (error) {
+          alert('전체화면을 실행할 수 없어요. 브라우저 메뉴에서 전체화면을 켜 주세요.');
+        }
+
+        updateFullscreenButtons();
       }
 
       document.getElementById('introStart').addEventListener('click', () => showScreen('setup'));
@@ -910,6 +1054,15 @@
         resultModal.setAttribute('aria-hidden', 'true');
         showScreen('setup');
       });
+
+      document.querySelectorAll('.fullscreen-toggle').forEach(button => {
+        button.addEventListener('click', toggleFullscreen);
+      });
+
+      document.addEventListener('fullscreenchange', updateFullscreenButtons);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+      window.addEventListener('resize', fitActiveScreen);
+      window.addEventListener('orientationchange', () => window.setTimeout(fitActiveScreen, 120));
 
       document.querySelectorAll('[data-cards]').forEach(button => {
         button.addEventListener('click', () => {
@@ -943,6 +1096,8 @@
           checkPair();
         }
       });
+
+      fitActiveScreen();
     })();
   </script>
 </body>
