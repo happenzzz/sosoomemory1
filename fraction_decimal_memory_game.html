@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>분수와 소수 메모리 게임</title>
+  <style>
+    :root {
+      --green: #13a85b;
+      --green-dark: #0d7c43;
+      --blue: #3f74d9;
+      --blue-dark: #2652a3;
+      --yellow: #ffe07a;
+      --bg: #f4fbf7;
+      --paper: #ffffff;
+      --ink: #20312b;
+      --muted: #5d716b;
+      --line: #d7e7df;
+      --danger: #f46b6b;
+      --shadow: 0 14px 34px rgba(30, 75, 58, 0.16);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(19, 168, 91, 0.16), transparent 32rem),
+        radial-gradient(circle at bottom right, rgba(63, 116, 217, 0.13), transparent 30rem),
+        var(--bg);
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 28px;
+    }
+
+    .screen.active {
+      display: grid;
+      place-items: center;
+    }
+
+    .wrap {
+      width: min(1120px, 100%);
+    }
+
+    .intro-box,
+    .setup-box,
+    .game-shell {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(215, 231, 223, 0.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .intro-box {
+      width: min(760px, 100%);
+      padding: clamp(38px, 8vw, 82px) clamp(24px, 6vw, 58px);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro-box::before,
+    .intro-box::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      opacity: 0.9;
+    }
+
+    .intro-box::before {
+      width: 170px;
+      height: 170px;
+      background: rgba(19, 168, 91, 0.12);
+      top: -62px;
+      left: -42px;
+    }
+
+    .intro-box::after {
+      width: 210px;
+      height: 210px;
+      background: rgba(63, 116, 217, 0.1);
+      right: -80px;
+      bottom: -96px;
+    }
+
+    .school-name {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 20px;
+      font-size: clamp(42px, 8vw, 76px);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      color: var(--green-dark);
+      text-shadow: 0 6px 0 rgba(19, 168, 91, 0.12);
+    }
+
+    .game-title {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 34px;
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 850;
+      letter-spacing: -0.04em;
+    }
+
+    .big-btn,
+    .start-btn,
+    .small-btn {
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 850;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    .big-btn,
+    .start-btn {
+      padding: 17px 34px;
+      font-size: 22px;
+      color: white;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      box-shadow: 0 12px 24px rgba(19, 168, 91, 0.22);
+    }
+
+    .big-btn:hover,
+    .start-btn:hover,
+    .small-btn:hover,
+    .choice-btn:hover,
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .big-btn:active,
+    .start-btn:active,
+    .small-btn:active,
+    .choice-btn:active,
+    .card:active {
+      transform: translateY(0);
+    }
+
+    .setup-box {
+      padding: clamp(22px, 4vw, 42px);
+    }
+
+    .setup-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .badge-icon {
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      color: white;
+      background: var(--green);
+      font-size: 30px;
+      font-weight: 900;
+      transform: rotate(-5deg);
+    }
+
+    .setup-title {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 46px);
+      font-weight: 950;
+      letter-spacing: -0.05em;
+    }
+
+    .setup-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .option-card {
+      padding: 22px;
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      background: #fbfffd;
+    }
+
+    .option-title {
+      margin: 0 0 14px;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--green-dark);
+      letter-spacing: -0.03em;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .choice-btn {
+      min-height: 72px;
+      padding: 12px;
+      border: 3px solid transparent;
+      border-radius: 18px;
+      background: #eef7f2;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 850;
+      box-shadow: inset 0 0 0 1px rgba(13, 124, 67, 0.08);
+      transition: transform 0.16s ease, border 0.16s ease, background 0.16s ease;
+    }
+
+    .choice-btn.active {
+      color: white;
+      border-color: rgba(255, 255, 255, 0.9);
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      box-shadow: 0 10px 20px rgba(63, 116, 217, 0.18);
+    }
+
+    .choice-main {
+      display: block;
+      line-height: 1.2;
+    }
+
+    .choice-sub {
+      display: block;
+      margin-top: 5px;
+      font-size: 15px;
+      font-weight: 800;
+      opacity: 0.8;
+    }
+
+    .setup-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    #game.screen.active {
+      place-items: start center;
+      padding: 18px;
+    }
+
+    .game-shell {
+      width: min(1180px, 100%);
+      padding: clamp(14px, 3vw, 24px);
+    }
+
+    .game-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .turn-box {
+      min-height: 78px;
+      padding: 14px 18px;
+      border-radius: 19px;
+      color: white;
+      background: linear-gradient(135deg, var(--green), var(--blue));
+      box-shadow: 0 10px 20px rgba(63, 116, 217, 0.14);
+    }
+
+    .turn-label {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 850;
+      opacity: 0.9;
+    }
+
+    .turn-name {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 950;
+      letter-spacing: -0.04em;
+    }
+
+    .top-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .small-btn {
+      padding: 12px 16px;
+      color: var(--green-dark);
+      background: #eaf7f0;
+      border: 1px solid #cde8da;
+      font-size: 15px;
+    }
+
+    .small-btn.primary {
+      color: white;
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .score-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .player-score {
+      padding: 12px 14px;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      background: white;
+      font-weight: 900;
+    }
+
+    .player-score.active {
+      border-color: var(--yellow);
+      background: #fff8d7;
+      box-shadow: 0 8px 18px rgba(255, 191, 0, 0.18);
+    }
+
+    .player-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .player-points {
+      display: block;
+      margin-top: 4px;
+      font-size: 26px;
+      color: var(--ink);
+      letter-spacing: -0.04em;
+    }
+
+    .message {
+      display: grid;
+      place-items: center;
+      min-height: 42px;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      border-radius: 15px;
+      background: #eef7f2;
+      color: var(--green-dark);
+      font-size: 19px;
+      font-weight: 850;
+      text-align: center;
+    }
+
+    .board {
+      display: grid;
+      gap: 10px;
+      align-items: stretch;
+      padding: 12px;
+      border: 2px solid #d6dfef;
+      border-radius: 20px;
+      background: #eff3ff;
+    }
+
+    .board.cards-18,
+    .board.cards-24,
+    .board.cards-30 {
+      grid-template-columns: repeat(6, minmax(78px, 1fr));
+    }
+
+    .card {
+      position: relative;
+      min-height: 92px;
+      aspect-ratio: 4 / 5;
+      border: 0;
+      padding: 0;
+      border-radius: 16px;
+      background: transparent;
+      cursor: pointer;
+      perspective: 900px;
+      transition: transform 0.16s ease;
+    }
+
+    .card:disabled {
+      cursor: default;
+    }
+
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      transform-style: preserve-3d;
+      transition: transform 0.32s ease;
+    }
+
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    .card-back {
+      border: 3px solid #d4c7ff;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.16)),
+        repeating-linear-gradient(45deg, #b5a4ed 0, #b5a4ed 8px, #c7b9f5 8px, #c7b9f5 16px);
+      color: white;
+      font-size: 36px;
+      font-weight: 950;
+      text-shadow: 0 2px 0 rgba(64, 48, 128, 0.18);
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+      border: 3px solid #e5e9f4;
+      background: white;
+      color: #25313d;
+      font-size: clamp(22px, 4vw, 38px);
+      font-weight: 950;
+      box-shadow: inset 0 0 0 7px #f3f6ff;
+    }
+
+    .card.matched .card-front {
+      border-color: #99dfbc;
+      background: #f0fff7;
+      box-shadow: inset 0 0 0 7px #dff9eb;
+    }
+
+    .decimal {
+      letter-spacing: -0.03em;
+    }
+
+    .fraction {
+      display: inline-grid;
+      min-width: 50px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .fraction .top {
+      display: block;
+      padding: 0 8px 7px;
+      border-bottom: 4px solid currentColor;
+    }
+
+    .fraction .bottom {
+      display: block;
+      padding-top: 7px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(20, 38, 31, 0.42);
+      z-index: 10;
+    }
+
+    .modal.show {
+      display: grid;
+    }
+
+    .modal-card {
+      width: min(560px, 100%);
+      padding: 28px;
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 0 0 12px;
+      font-size: 38px;
+      font-weight: 950;
+      letter-spacing: -0.05em;
+      color: var(--green-dark);
+    }
+
+    .modal-detail {
+      margin: 0 0 20px;
+      font-size: 21px;
+      font-weight: 850;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 900px) {
+      .screen {
+        padding: 16px;
+      }
+
+      .game-top {
+        grid-template-columns: 1fr;
+      }
+
+      .top-buttons {
+        justify-content: stretch;
+      }
+
+      .top-buttons .small-btn {
+        flex: 1;
+      }
+
+      .score-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .board.cards-18 {
+        grid-template-columns: repeat(3, minmax(72px, 1fr));
+      }
+
+      .board.cards-24 {
+        grid-template-columns: repeat(4, minmax(68px, 1fr));
+      }
+
+      .board.cards-30 {
+        grid-template-columns: repeat(5, minmax(58px, 1fr));
+      }
+
+      .card {
+        min-height: 76px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .choice-row {
+        grid-template-columns: 1fr;
+      }
+
+      .setup-head {
+        align-items: flex-start;
+      }
+
+      .board.cards-18,
+      .board.cards-24,
+      .board.cards-30 {
+        grid-template-columns: repeat(3, minmax(70px, 1fr));
+      }
+
+      .card {
+        min-height: 82px;
+      }
+
+      .score-board {
+        grid-template-columns: 1fr;
+      }
+
+      .message {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <section id="intro" class="screen active">
+      <div class="intro-box">
+        <h1 class="school-name">부산교대부설초</h1>
+        <p class="game-title">분수와 소수 메모리 게임</p>
+        <button class="big-btn" id="introStart" type="button">시작하기</button>
+      </div>
+    </section>
+
+    <section id="setup" class="screen">
+      <div class="wrap">
+        <div class="setup-box">
+          <div class="setup-head">
+            <div class="badge-icon">✓</div>
+            <h2 class="setup-title">분수와 소수 메모리 게임</h2>
+          </div>
+
+          <div class="setup-grid">
+            <div class="option-card">
+              <h3 class="option-title">카드 수</h3>
+              <div class="choice-row" aria-label="카드 수 선택">
+                <button class="choice-btn active" type="button" data-cards="18">
+                  <span class="choice-main">1단계</span>
+                  <span class="choice-sub">18장</span>
+                </button>
+                <button class="choice-btn" type="button" data-cards="24">
+                  <span class="choice-main">1단계</span>
+                  <span class="choice-sub">24장</span>
+                </button>
+                <button class="choice-btn" type="button" data-cards="30">
+                  <span class="choice-main">2단계</span>
+                  <span class="choice-sub">30장</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="option-card">
+              <h3 class="option-title">인원</h3>
+              <div class="choice-row" aria-label="인원 선택">
+                <button class="choice-btn active" type="button" data-players="2">2인용</button>
+                <button class="choice-btn" type="button" data-players="3">3인용</button>
+                <button class="choice-btn" type="button" data-players="4">4인용</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setup-actions">
+            <button class="start-btn" id="startGame" type="button">게임 시작</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="game-shell">
+        <div class="game-top">
+          <div class="turn-box">
+            <p class="turn-label">현재 차례</p>
+            <p class="turn-name" id="turnName">1번 친구</p>
+          </div>
+          <div class="top-buttons">
+            <button class="small-btn primary" id="restartSame" type="button">다시 섞기</button>
+            <button class="small-btn" id="backSetup" type="button">처음으로</button>
+          </div>
+        </div>
+
+        <div class="score-board" id="scoreBoard"></div>
+        <div class="message" id="messageBox">카드 2장을 뒤집어 보세요.</div>
+        <div class="board cards-18" id="board" aria-label="카드 판"></div>
+      </div>
+
+      <div class="modal" id="resultModal" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+          <h2 class="modal-title" id="resultTitle">게임 끝!</h2>
+          <p class="modal-detail" id="resultDetail"></p>
+          <div class="modal-actions">
+            <button class="big-btn" id="modalReplay" type="button">같은 조건으로 다시하기</button>
+            <button class="small-btn" id="modalSetup" type="button">처음으로</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const screens = {
+        intro: document.getElementById('intro'),
+        setup: document.getElementById('setup'),
+        game: document.getElementById('game')
+      };
+
+      const board = document.getElementById('board');
+      const scoreBoard = document.getElementById('scoreBoard');
+      const turnName = document.getElementById('turnName');
+      const messageBox = document.getElementById('messageBox');
+      const resultModal = document.getElementById('resultModal');
+      const resultDetail = document.getElementById('resultDetail');
+
+      const state = {
+        cardCount: 18,
+        playerCount: 2,
+        players: [],
+        currentPlayer: 0,
+        deck: [],
+        flipped: [],
+        locked: false,
+        finished: false,
+        turnCount: 1
+      };
+
+      function showScreen(name) {
+        Object.values(screens).forEach(screen => screen.classList.remove('active'));
+        screens[name].classList.add('active');
+      }
+
+      function shuffle(items) {
+        const array = [...items];
+        for (let i = array.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+
+      function makePairValues(pairCount) {
+        const values = [];
+        const base = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        while (values.length < pairCount) {
+          values.push(...shuffle(base));
+        }
+        return values.slice(0, pairCount);
+      }
+
+      function createDeck(cardCount) {
+        const pairCount = cardCount / 2;
+        const pairValues = makePairValues(pairCount);
+        const cards = [];
+
+        pairValues.forEach((value, pairIndex) => {
+          cards.push({
+            id: `f-${pairIndex}-${value}`,
+            type: 'fraction',
+            value,
+            numerator: value,
+            denominator: 10,
+            flipped: false,
+            matched: false
+          });
+          cards.push({
+            id: `d-${pairIndex}-${value}`,
+            type: 'decimal',
+            value,
+            text: `0.${value}`,
+            flipped: false,
+            matched: false
+          });
+        });
+
+        return shuffle(cards);
+      }
+
+      function cardFront(card) {
+        if (card.type === 'fraction') {
+          return `
+            <span class="fraction" aria-label="${card.denominator}분의 ${card.numerator}">
+              <span class="top">${card.numerator}</span>
+              <span class="bottom">${card.denominator}</span>
+            </span>
+          `;
+        }
+        return `<span class="decimal">${card.text}</span>`;
+      }
+
+      function renderBoard() {
+        board.className = `board cards-${state.cardCount}`;
+        board.innerHTML = '';
+
+        state.deck.forEach((card, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'card';
+          button.dataset.index = String(index);
+          button.setAttribute('aria-label', '뒤집힌 카드');
+          button.innerHTML = `
+            <span class="card-inner">
+              <span class="card-face card-back">?</span>
+              <span class="card-face card-front">${cardFront(card)}</span>
+            </span>
+          `;
+          board.appendChild(button);
+        });
+      }
+
+      function renderScores() {
+        scoreBoard.innerHTML = state.players.map((player, index) => `
+          <div class="player-score ${index === state.currentPlayer && !state.finished ? 'active' : ''}">
+            <span class="player-name">
+              <span>${player.name}</span>
+              <span>${index === state.currentPlayer && !state.finished ? '차례' : ''}</span>
+            </span>
+            <span class="player-points">${player.score}점</span>
+          </div>
+        `).join('');
+      }
+
+      function updateTurnView() {
+        turnName.textContent = `${state.players[state.currentPlayer].name}`;
+        renderScores();
+      }
+
+      function setMessage(text) {
+        messageBox.textContent = text;
+      }
+
+      function updateCardView(index) {
+        const card = state.deck[index];
+        const button = board.querySelector(`[data-index="${index}"]`);
+        if (!button) return;
+
+        button.classList.toggle('flipped', card.flipped || card.matched);
+        button.classList.toggle('matched', card.matched);
+        button.disabled = card.matched;
+        button.setAttribute('aria-label', card.matched ? '찾은 카드' : (card.flipped ? '열린 카드' : '뒤집힌 카드'));
+      }
+
+      function nextTurn() {
+        if (state.finished) return;
+        state.currentPlayer = (state.currentPlayer + 1) % state.playerCount;
+        state.turnCount += 1;
+        updateTurnView();
+        setMessage(`${state.players[state.currentPlayer].name} 차례입니다.`);
+        state.locked = false;
+      }
+
+      function finishGame() {
+        state.finished = true;
+        state.locked = true;
+        renderScores();
+
+        const maxScore = Math.max(...state.players.map(player => player.score));
+        const winners = state.players.filter(player => player.score === maxScore);
+        const winnerText = winners.length === 1
+          ? `${winners[0].name} 승리!`
+          : `${winners.map(player => player.name).join(', ')} 공동 승리!`;
+        const scoreText = state.players.map(player => `${player.name} ${player.score}점`).join(' · ');
+
+        resultDetail.innerHTML = `${winnerText}<br>${scoreText}`;
+        resultModal.classList.add('show');
+        resultModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function checkPair() {
+        const [firstIndex, secondIndex] = state.flipped;
+        const first = state.deck[firstIndex];
+        const second = state.deck[secondIndex];
+        const current = state.players[state.currentPlayer];
+        const isMatch = first.value === second.value && first.type !== second.type;
+
+        state.locked = true;
+
+        if (isMatch) {
+          first.matched = true;
+          second.matched = true;
+          current.score += 1;
+          updateCardView(firstIndex);
+          updateCardView(secondIndex);
+          updateTurnView();
+          setMessage(`정답! ${current.name} 1점!`);
+
+          window.setTimeout(() => {
+            state.flipped = [];
+            if (state.deck.every(card => card.matched)) {
+              finishGame();
+            } else {
+              nextTurn();
+            }
+          }, 650);
+        } else {
+          setMessage('다음 차례로 넘어갑니다.');
+          window.setTimeout(() => {
+            first.flipped = false;
+            second.flipped = false;
+            updateCardView(firstIndex);
+            updateCardView(secondIndex);
+            state.flipped = [];
+            nextTurn();
+          }, 950);
+        }
+      }
+
+      function startGame() {
+        resultModal.classList.remove('show');
+        resultModal.setAttribute('aria-hidden', 'true');
+        state.players = Array.from({ length: state.playerCount }, (_, index) => ({
+          name: `${index + 1}번 친구`,
+          score: 0
+        }));
+        state.currentPlayer = 0;
+        state.deck = createDeck(state.cardCount);
+        state.flipped = [];
+        state.locked = false;
+        state.finished = false;
+        state.turnCount = 1;
+
+        renderBoard();
+        updateTurnView();
+        setMessage('카드 2장을 뒤집어 보세요.');
+        showScreen('game');
+      }
+
+      function selectOption(button, selector, valueSetter) {
+        document.querySelectorAll(selector).forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        valueSetter();
+      }
+
+      document.getElementById('introStart').addEventListener('click', () => showScreen('setup'));
+      document.getElementById('startGame').addEventListener('click', startGame);
+      document.getElementById('restartSame').addEventListener('click', startGame);
+      document.getElementById('modalReplay').addEventListener('click', startGame);
+      document.getElementById('backSetup').addEventListener('click', () => showScreen('setup'));
+      document.getElementById('modalSetup').addEventListener('click', () => {
+        resultModal.classList.remove('show');
+        resultModal.setAttribute('aria-hidden', 'true');
+        showScreen('setup');
+      });
+
+      document.querySelectorAll('[data-cards]').forEach(button => {
+        button.addEventListener('click', () => {
+          selectOption(button, '[data-cards]', () => {
+            state.cardCount = Number(button.dataset.cards);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-players]').forEach(button => {
+        button.addEventListener('click', () => {
+          selectOption(button, '[data-players]', () => {
+            state.playerCount = Number(button.dataset.players);
+          });
+        });
+      });
+
+      board.addEventListener('click', event => {
+        const button = event.target.closest('.card');
+        if (!button || state.locked || state.finished) return;
+
+        const index = Number(button.dataset.index);
+        const card = state.deck[index];
+        if (!card || card.flipped || card.matched) return;
+
+        card.flipped = true;
+        state.flipped.push(index);
+        updateCardView(index);
+
+        if (state.flipped.length === 2) {
+          checkPair();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
